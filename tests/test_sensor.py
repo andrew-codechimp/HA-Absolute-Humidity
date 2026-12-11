@@ -5,10 +5,10 @@ from pytest_homeassistant.common import MockConfigEntry, snapshot_platform
 from syrupy.assertion import SnapshotAssertion
 
 from homeassistant.const import (
-    ATTR_UNIT_OF_MEASUREMENT,
     PERCENTAGE,
     STATE_UNAVAILABLE,
     STATE_UNKNOWN,
+    EntityStateAttribute,
     UnitOfTemperature,
 )
 from homeassistant.core import HomeAssistant
@@ -52,10 +52,12 @@ async def test_calculation(
     hass.states.async_set(
         TEMPERATURE_ENTITY_ID,
         temperature,
-        {ATTR_UNIT_OF_MEASUREMENT: UnitOfTemperature.CELSIUS},
+        {EntityStateAttribute.UNIT_OF_MEASUREMENT: UnitOfTemperature.CELSIUS},
     )
     hass.states.async_set(
-        HUMIDITY_ENTITY_ID, humidity, {ATTR_UNIT_OF_MEASUREMENT: PERCENTAGE}
+        HUMIDITY_ENTITY_ID,
+        humidity,
+        {EntityStateAttribute.UNIT_OF_MEASUREMENT: PERCENTAGE},
     )
     await setup_integration(hass, mock_config_entry)
     assert float(hass.states.get(ENTITY_ID).state) == pytest.approx(expected, abs=0.02)
@@ -77,7 +79,7 @@ async def test_temperature_units(
 ) -> None:
     """Equivalent source temperatures produce the same absolute humidity."""
     hass.states.async_set(
-        TEMPERATURE_ENTITY_ID, value, {ATTR_UNIT_OF_MEASUREMENT: unit}
+        TEMPERATURE_ENTITY_ID, value, {EntityStateAttribute.UNIT_OF_MEASUREMENT: unit}
     )
     await setup_integration(hass, mock_config_entry)
     assert float(hass.states.get(ENTITY_ID).state) == pytest.approx(8.62, abs=0.02)
@@ -107,7 +109,9 @@ async def test_source_updates(
 ) -> None:
     """Changes to either source recalculate the sensor immediately."""
     await setup_integration(hass, mock_config_entry)
-    hass.states.async_set(entity_id, value, {ATTR_UNIT_OF_MEASUREMENT: unit})
+    hass.states.async_set(
+        entity_id, value, {EntityStateAttribute.UNIT_OF_MEASUREMENT: unit}
+    )
     await hass.async_block_till_done()
     assert float(hass.states.get(ENTITY_ID).state) == pytest.approx(expected, abs=0.02)
 
@@ -136,10 +140,12 @@ async def test_condensation_risk(
     hass.states.async_set(
         TEMPERATURE_ENTITY_ID,
         temperature,
-        {ATTR_UNIT_OF_MEASUREMENT: UnitOfTemperature.CELSIUS},
+        {EntityStateAttribute.UNIT_OF_MEASUREMENT: UnitOfTemperature.CELSIUS},
     )
     hass.states.async_set(
-        HUMIDITY_ENTITY_ID, humidity, {ATTR_UNIT_OF_MEASUREMENT: PERCENTAGE}
+        HUMIDITY_ENTITY_ID,
+        humidity,
+        {EntityStateAttribute.UNIT_OF_MEASUREMENT: PERCENTAGE},
     )
     await hass.async_block_till_done()
     attributes = hass.states.get(ENTITY_ID).attributes
@@ -169,10 +175,12 @@ async def test_comfort(
     hass.states.async_set(
         TEMPERATURE_ENTITY_ID,
         temperature,
-        {ATTR_UNIT_OF_MEASUREMENT: UnitOfTemperature.CELSIUS},
+        {EntityStateAttribute.UNIT_OF_MEASUREMENT: UnitOfTemperature.CELSIUS},
     )
     hass.states.async_set(
-        HUMIDITY_ENTITY_ID, humidity, {ATTR_UNIT_OF_MEASUREMENT: PERCENTAGE}
+        HUMIDITY_ENTITY_ID,
+        humidity,
+        {EntityStateAttribute.UNIT_OF_MEASUREMENT: PERCENTAGE},
     )
     await hass.async_block_till_done()
     assert hass.states.get(ENTITY_ID).attributes["comfort"] == comfort
@@ -252,7 +260,9 @@ async def test_invalid_units_or_ranges(
 ) -> None:
     """Reject unsupported units and readings outside the formula's range."""
     await setup_integration(hass, mock_config_entry)
-    hass.states.async_set(source_id, value, {ATTR_UNIT_OF_MEASUREMENT: unit})
+    hass.states.async_set(
+        source_id, value, {EntityStateAttribute.UNIT_OF_MEASUREMENT: unit}
+    )
     await hass.async_block_till_done()
     assert hass.states.get(ENTITY_ID).state == STATE_UNKNOWN
 
@@ -282,14 +292,14 @@ async def test_attribute_only_change(
     hass.states.async_set(
         TEMPERATURE_ENTITY_ID,
         "20",
-        {ATTR_UNIT_OF_MEASUREMENT: UnitOfTemperature.KELVIN},
+        {EntityStateAttribute.UNIT_OF_MEASUREMENT: UnitOfTemperature.KELVIN},
     )
     await hass.async_block_till_done()
     assert hass.states.get(ENTITY_ID).state == STATE_UNKNOWN
     hass.states.async_set(
         TEMPERATURE_ENTITY_ID,
         "20",
-        {ATTR_UNIT_OF_MEASUREMENT: UnitOfTemperature.CELSIUS},
+        {EntityStateAttribute.UNIT_OF_MEASUREMENT: UnitOfTemperature.CELSIUS},
     )
     await hass.async_block_till_done()
     assert float(hass.states.get(ENTITY_ID).state) == pytest.approx(8.62, abs=0.02)

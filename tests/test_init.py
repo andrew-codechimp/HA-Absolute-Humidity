@@ -12,10 +12,10 @@ from pytest_homeassistant.common import MockConfigEntry
 
 from homeassistant.config_entries import ConfigEntryState
 from homeassistant.const import (
-    ATTR_UNIT_OF_MEASUREMENT,
     CONF_DEVICE_ID,
     PERCENTAGE,
     STATE_UNAVAILABLE,
+    EntityStateAttribute,
 )
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import (
@@ -78,7 +78,7 @@ async def test_device_removed(
     assert linked_config_entry.options[CONF_DEVICE_ID] == selected_device.id
     assert not issue_registry.issues
     hass.states.async_set(
-        HUMIDITY_ENTITY_ID, "90", {ATTR_UNIT_OF_MEASUREMENT: PERCENTAGE}
+        HUMIDITY_ENTITY_ID, "90", {EntityStateAttribute.UNIT_OF_MEASUREMENT: PERCENTAGE}
     )
     await hass.async_block_till_done()
     assert hass.states.get(entity_id).attributes["condensation_risk"] == "high"
@@ -117,7 +117,7 @@ async def test_unload_and_reload(
     assert await hass.config_entries.async_unload(mock_config_entry.entry_id)
     await hass.async_block_till_done()
     hass.states.async_set(
-        HUMIDITY_ENTITY_ID, "80", {ATTR_UNIT_OF_MEASUREMENT: PERCENTAGE}
+        HUMIDITY_ENTITY_ID, "80", {EntityStateAttribute.UNIT_OF_MEASUREMENT: PERCENTAGE}
     )
     await hass.async_block_till_done()
     assert hass.states.get(ENTITY_ID).state == STATE_UNAVAILABLE
@@ -239,14 +239,14 @@ async def test_helper_rename(
     assert hass.states.get(renamed_id) is None
     assert entity_registry.async_get(final_id).id == original.id
     hass.states.async_set(
-        HUMIDITY_ENTITY_ID, "90", {ATTR_UNIT_OF_MEASUREMENT: PERCENTAGE}
+        HUMIDITY_ENTITY_ID, "90", {EntityStateAttribute.UNIT_OF_MEASUREMENT: PERCENTAGE}
     )
     await hass.async_block_till_done()
     assert hass.states.get(final_id).attributes["condensation_risk"] == "high"
     assert await hass.config_entries.async_unload(mock_config_entry.entry_id)
     await hass.async_block_till_done()
     hass.states.async_set(
-        HUMIDITY_ENTITY_ID, "50", {ATTR_UNIT_OF_MEASUREMENT: PERCENTAGE}
+        HUMIDITY_ENTITY_ID, "50", {EntityStateAttribute.UNIT_OF_MEASUREMENT: PERCENTAGE}
     )
     await hass.async_block_till_done()
     assert hass.states.get(final_id).state == STATE_UNAVAILABLE
@@ -272,7 +272,9 @@ async def test_options_replace_source(
     """An options reload changes sources without replacing the output entity."""
     await setup_integration(hass, mock_config_entry)
     new_id = "sensor.other_humidity"
-    hass.states.async_set(new_id, "90", {ATTR_UNIT_OF_MEASUREMENT: PERCENTAGE})
+    hass.states.async_set(
+        new_id, "90", {EntityStateAttribute.UNIT_OF_MEASUREMENT: PERCENTAGE}
+    )
     result = await hass.config_entries.options.async_init(mock_config_entry.entry_id)
     await hass.config_entries.options.async_configure(
         result["flow_id"],

@@ -8,11 +8,11 @@ from homeassistant.components.sensor import (
     SensorStateClass,
 )
 from homeassistant.const import (
-    ATTR_UNIT_OF_MEASUREMENT,
     CONF_DEVICE_ID,
     PERCENTAGE,
     STATE_UNAVAILABLE,
     STATE_UNKNOWN,
+    EntityStateAttribute,
     UnitOfDensity,
     UnitOfTemperature,
 )
@@ -145,10 +145,13 @@ class AbsoluteHumiditySensor(SensorEntity):
         if STATE_UNKNOWN in (temperature_state.state, humidity_state.state):
             return
 
-        temperature_unit = temperature_state.attributes.get(ATTR_UNIT_OF_MEASUREMENT)
+        temperature_unit = temperature_state.attributes.get(
+            EntityStateAttribute.UNIT_OF_MEASUREMENT
+        )
         if (
             temperature_unit not in TemperatureConverter.VALID_UNITS
-            or humidity_state.attributes.get(ATTR_UNIT_OF_MEASUREMENT) != PERCENTAGE
+            or humidity_state.attributes.get(EntityStateAttribute.UNIT_OF_MEASUREMENT)
+            != PERCENTAGE
         ):
             return
 
